@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src https://yt3.ggpht.com https://yt3.googleusercontent.com data: blob:; connect-src https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin">
+<title>Will my channel qualify? YouTube's 2027 entry numbers</title>
+<meta name="description" content="See where a YouTube channel stands against the Partner Program entry numbers that start on 1 February 2027, the pace it needs, and the date it gets there at its current pace.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="7" rx="3.5" class="l0"/><rect x="2" y="6" width="19" height="7" rx="3.5" class="l1"/><rect x="2" y="19" width="28" height="7" rx="3.5" class="l0"/><rect x="2" y="19" width="9" height="7" rx="3.5" class="l2"/></svg>
+      <div>
+        <h1>Will my channel qualify?</h1>
+        <p class="promise" id="promise">YouTube's Partner Program entry numbers change on 1 February 2027. See where a channel stands, the pace it needs, and the date it gets there.</p>
+      </div>
+    </div>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light or dark mode"></button>
+  </div>
+</header>
+
+<div class="wrap" id="page">
+
+<div class="notice" role="note">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M10 9v5M10 6.2v.1"/></svg>
+  <div>
+    <b>An estimate, not a decision.</b> This page is not affiliated with, endorsed by or connected to YouTube or Google. It works out dates from the numbers it is given; YouTube reviews every channel before it can earn.
+    <details><summary>More about its limits</summary>
+      <p>YouTube does not publish watch hours, so from public data this page can only estimate them. The exact figure is in YouTube Studio, under Earn, and you can type it in here. Every date assumes the current pace carries on, which it rarely does for long. Reaching the numbers lets a channel apply; it does not mean the channel is accepted.</p>
+    </details>
+  </div>
+</div>
+
+<section class="card" id="startCard">
+  <h2>Check a channel</h2>
+  <form class="addbar" id="checkForm">
+    <input id="chanInput" type="text" autocomplete="off" spellcheck="false" placeholder="@handle or channel link" aria-label="Channel handle or link">
+    <button class="btn" id="checkBtn" type="submit">Check</button>
+  </form>
+  <p class="alt">Reads public data with your own free YouTube API key. <button class="linkbtn" id="manualBtn" type="button">No key? Type your numbers from YouTube Studio</button> or <button class="linkbtn" id="demoBtn" type="button">see an example</button>.</p>
+  <progress id="progress" hidden aria-label="Checking the channel"></progress>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <details class="keybox" id="keyBox">
+    <summary>YouTube API key <span class="badge" id="keyBadge">not set</span></summary>
+    <p class="keystate" id="keyState"></p>
+    <p class="sub">This page calls YouTube straight from your browser with your own free key. The key is saved only in this browser (localStorage) and is sent only to YouTube's API.</p>
+    <div class="formrow">
+      <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your API key" aria-label="YouTube API key">
+      <button class="btn" id="keySave" type="button">Save key</button>
+      <button class="btn ghost" id="keyForget" type="button">Forget key</button>
+    </div>
+    <details>
+      <summary>How to get a free key (about 5 minutes)</summary>
+      <ol>
+        <li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">console.cloud.google.com</a> and sign in with any Google account.</li>
+        <li>Create a project (top bar, "Select a project", then "New project"). Any name works.</li>
+        <li>Open "APIs &amp; Services", then "Library", search for <b>YouTube Data API v3</b> and click <b>Enable</b>.</li>
+        <li>Open "APIs &amp; Services", then "Credentials", click "Create credentials", then <b>API key</b>. Copy it.</li>
+        <li>Recommended: edit the key and under "API restrictions" allow only the YouTube Data API v3. If you use this page from a website, also limit the key to that site under "Website restrictions". Use the site's main address only, followed by <code>/*</code> (for example <code>https://name.github.io/*</code>): this page tells YouTube which site it is on, not the full address of the page.</li>
+      </ol>
+      <p class="sub">The free daily allowance is 10,000 units. Checking a small channel uses about 6 units, a very large one up to 50. Saving a key uses 1 unit to test it. An old <code>youtube.com/c/…</code> link that is not also a handle costs 100 units to look up. No billing is needed.</p>
+    </details>
+  </details>
+</section>
+
+<main id="result" hidden>
+  <section class="card" id="resultCard">
+    <div class="head">
+      <div class="chead" id="chead"></div>
+      <div class="actions">
+        <span class="picker" id="chanPick" hidden><label for="chanSel">Saved</label><select id="chanSel"></select></span>
+        <button class="btn ghost" id="recheckBtn" type="button">Check again</button>
+        <button class="btn ghost danger" id="removeBtn" type="button">Remove</button>
+      </div>
+    </div>
+    <p class="demo" id="demoNote" hidden>Example numbers, not a real channel. Check your own above.</p>
+
+    <div class="tracks" id="tracks" role="radiogroup" aria-label="Which entry numbers to check against"></div>
+    <p class="sub" id="trackNote"></p>
+
+    <div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+    <div class="meters" id="meters"></div>
+
+    <h3 id="paceTitle">The pace it takes</h3>
+    <div class="goalrow" id="goalRow"><label for="goalSel">To get there in</label>
+      <select id="goalSel"><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select>
+      <span class="sub" id="goalDate"></span>
+    </div>
+    <div class="scroll"><table class="pace" id="pace"></table></div>
+    <p class="sub" id="holdLine"></p>
+
+    <ul class="points" id="points"></ul>
+    <p class="muted" id="basisLine"></p>
+  </section>
+
+  <section class="card" id="studioCard">
+    <div class="head">
+      <div><h2 id="studioTitle">Make the standing exact with your YouTube Studio numbers</h2>
+      <p class="sub" id="studioSub">YouTube does not publish watch hours, so the figures above are an estimate until you add your own. Fill in what you have; every box is optional and stays in this browser.</p></div>
+    </div>
+    <form id="studioForm" novalidate>
+      <div class="fields">
+        <label class="field" id="fName" hidden><span>Channel name <i>for the picture, optional</i></span><input id="sName" type="text" autocomplete="off" maxlength="60"></label>
+        <label class="field"><span>Subscribers now</span><input id="sSubs" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span>Public watch hours, last 365 days <i>Earn tab</i></span><input id="sH365" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span>Watch hours, last 28 days <i>Analytics, videos only</i></span><input id="sH28" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span>Subscribers gained, last 28 days <i>Analytics</i></span><input id="sS28" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field"><span>Engaged Shorts views, last 90 days <i>Earn tab, optional</i></span><input id="sShorts" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field" id="fFirst" hidden><span>First video published <i>only if under a year ago</i></span><input id="sFirst" type="date"></label>
+      </div>
+      <div class="actions">
+        <button class="btn" id="studioSave" type="submit">Use these numbers</button>
+        <button class="btn ghost" id="studioClear" type="button">Clear them</button>
+        <span class="sub" id="studioState" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+    <details>
+      <summary>Where to find each number</summary>
+      <ul class="links">
+        <li><b>Subscribers now:</b> the top of YouTube Studio's dashboard. The public count is rounded once a channel passes 1,000.</li>
+        <li><b>Public watch hours, last 365 days:</b> YouTube Studio, then <b>Earn</b>. It is the figure YouTube itself counts, and it can lag by 48 to 72 hours. Channels already in the Partner Program do not see it there.</li>
+        <li><b>Watch hours, last 28 days:</b> Analytics, then <b>Content</b>, then <b>Videos</b> (add Live if you stream), with the period set to the last 28 days. Leave Shorts out: their watch time does not count. Analytics can read a little higher than the Earn tab because it includes private, unlisted and deleted videos.</li>
+        <li><b>Subscribers gained, last 28 days:</b> Analytics, then <b>Overview</b>. Use the net change (it can be negative).</li>
+        <li><b>Engaged Shorts views, last 90 days:</b> YouTube Studio, then <b>Earn</b>. Only needed if Shorts are your route in.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="card" id="shareCard">
+    <h2>Picture of the result</h2>
+    <div class="sharegrid">
+      <canvas id="card" width="1080" height="1350" role="img" aria-label="Picture of the result shown above"></canvas>
+      <div class="shareside">
+        <p class="sub">A 1080 by 1350 picture of the answer above, made in your browser. Nothing is uploaded: you choose where it goes.</p>
+        <label class="check"><input type="checkbox" id="showName" checked> Show the channel name</label>
+        <div class="actions">
+          <button class="btn" id="dlBtn" type="button">Download picture</button>
+          <button class="btn ghost" id="copyBtn" type="button">Copy picture</button>
+        </div>
+        <p class="sub" id="shareState" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<details class="card fold" id="sources">
+  <summary class="h2" role="heading" aria-level="2">What YouTube's Help pages say</summary>
+  <p class="sub">Quoted word for word as read on 25 December 2026. YouTube can change these pages; check them for the current wording.</p>
+  <h3>The change on 1 February 2027</h3>
+  <p class="sub">From <a href="https://support.google.com/youtube/answer/12843009" target="_blank" rel="noopener noreferrer">Changes to the YouTube Partner Program</a>.</p>
+  <blockquote data-src="12843009">Starting Feb. 1, 2027, YPP entry thresholds for new creators are changing to 8,000 qualified watch hours in the last 365 days, or 20M qualified Shorts views in the last 90 days, in addition to still needing 1k subscribers. If you are already in YPP, your status is not impacted by this update.</blockquote>
+  <blockquote data-src="12843009">To track your progress toward these goals, refer to the 'Earn' tab in YouTube Studio, which is the most accurate source for your status. Note: that it can take 48–72 hours for the 'Earn' tab to update. Hours from Shorts, private or deleted videos, and ad campaigns are excluded from this specific metric.</blockquote>
+  <blockquote data-src="12843009">There are no changes to the eligibility requirements for fan funding, YouTube Creator Partnerships, or YouTube Shopping. These products will continue to help creators to start their earning journeys even earlier when they reach 500 subscribers and either 3,000 qualified watch hours in the last year or 3M qualified Shorts views in the last 90 days.</blockquote>
+  <blockquote data-src="12843009">To continue fully monetizing your content, review and accept the updated terms in YouTube Studio by January 31, 2027.</blockquote>
+  <p class="sub">The same page sets a new activity rule for channels already in the program:</p>
+  <blockquote data-src="12843009">Starting February 1, 2027, your channel is considered active if you meet any of the following requirements:</blockquote>
+  <ul class="quoted">
+    <li data-src="12843009">1,000 qualified watch hours in the past 365 days, or</li>
+    <li data-src="12843009">1 million qualified Shorts views in the last 90 days, or</li>
+    <li data-src="12843009">2 long-form videos or 5 Shorts uploaded every 90 days</li>
+  </ul>
+
+  <h3>The entry numbers until then</h3>
+  <p class="sub">From <a href="https://support.google.com/youtube/answer/72851" target="_blank" rel="noopener noreferrer">YouTube Partner Program overview &amp; eligibility</a>.</p>
+  <ul class="quoted">
+    <li data-src="72851">Get 1,000 subscribers with 4,000 qualified watch hours in the last 12 months, or</li>
+    <li data-src="72851">Get 1,000 subscribers with 10 million qualified Shorts views in the last 90 days.</li>
+  </ul>
+  <p class="sub">Watch hours from these do not count:</p>
+  <ul class="quoted">
+    <li data-src="72851">Private videos</li>
+    <li data-src="72851">Unlisted videos</li>
+    <li data-src="72851">Deleted videos</li>
+    <li data-src="72851">Ad campaigns</li>
+    <li data-src="72851">YouTube Shorts</li>
+    <li data-src="72851">Livestreams that are unlisted, deleted, or not converted to VOD (video on demand)</li>
+  </ul>
+  <p class="sub">Reaching the numbers is a ticket to apply, not an acceptance:</p>
+  <blockquote data-src="72851">Every channel that meets the threshold will go through a standard review process.</blockquote>
+  <blockquote data-src="72851">We’ll send your channel for review once you meet our qualified watch hours and subscriber threshold. So it doesn’t matter if your subscriber or watch hour counts drop below the threshold while waiting for review.</blockquote>
+  <blockquote data-src="72851">We’ll get back to you with a decision once your channel is reviewed (typically in about 1 month).</blockquote>
+
+  <h3>The earlier tier: fan funding</h3>
+  <p class="sub">From <a href="https://support.google.com/youtube/answer/13429240" target="_blank" rel="noopener noreferrer">Overview of the expanded YouTube Partner Program</a>. It opens memberships, Supers and Shopping in eligible countries, not ad revenue.</p>
+  <ul class="quoted">
+    <li data-src="13429240">Get 500 subscribers with 3 valid public uploads in the last 90 days, and 3,000 qualified watch hours in the last 12 months, or</li>
+    <li data-src="13429240">Get 500 subscribers with 3 valid public uploads in the last 90 days, and 3 million qualified Shorts views in the last 90 days</li>
+  </ul>
+  <blockquote data-src="13429240">The Earn tab only displays valid public watch hours and engaged Shorts views that qualify for YPP. Metrics in Analytics may be higher because they include private, unlisted, deleted, or low-quality playbacks, which are excluded from monetization thresholds. Also, watch hours are calculated on a rolling 365-day window and Shorts views on a rolling 90-day window.</blockquote>
+  <p class="sub"><b>What the pages do not say:</b> how an application sent before 1 February 2027 and still in review on that date is treated. This page does not guess.</p>
+</details>
+
+<details class="card fold" id="method">
+  <summary class="h2" role="heading" aria-level="2">How this page works it out</summary>
+  <ul class="links">
+    <li><b>Watch hours are a rolling total.</b> YouTube counts the last 365 days, so every day the oldest day drops out as a new one comes in. A channel earning 10 hours a day can never hold more than 3,650. Holding 8,000 takes about 22 hours a day; holding 4,000 takes about 11. A date here is the first day the rolling total reaches the target if the current pace carries on.</li>
+    <li><b>With your Studio numbers:</b> the pace is your last 28 days. Hours older than that are taken as evenly spread over the rest of the year, because the page cannot see when they were earned.</li>
+    <li><b>Without them, from public data:</b> each public long-form video and finished live stream is credited with its views times an assumed watch time: 35% of its length, at most 8 minutes a view. A video published in the last 365 days has all its views counted. An older one has a share counted that shrinks with its age, because the views it got this year cannot be seen: the page takes a video's views to date to grow with the square root of its age, which puts 29% of a two-year-old video's views inside the last year. The range shown runs from a cautious end (20% watched, at most 4 minutes, and a faster fade that puts 16% of that video's views in the year) to a generous one (50%, at most 12 minutes, and no fade: 50%). These are this page's own assumptions; YouTube publishes no such figures. Shorts are left out because their watch time does not count.</li>
+    <li><b>Subscribers</b> are a plain running count, so the date is the gap divided by the pace. From public data the first guess at the pace is lifetime subscribers per view, times the page's estimate of views a day over the last 90 days. It is rough.</li>
+    <li><b>Check again later and the pace is measured.</b> Each check is saved in this browser. Checked again between 3 and 60 days later, the page uses the subscribers and views actually gained in between, older videos included. Until then the hours pace is the page's estimate for the last 90 days. A channel newer than a week is treated as a week old, so one good first day is not read as a steady pace.</li>
+    <li><b>The Shorts route</b> uses only the number you type from the Earn tab, because public Shorts view counts are higher than the engaged views YouTube counts. It is not projected: a date that leans on it assumes the Shorts views hold.</li>
+    <li><b>Dates are worked out from the day the numbers were read.</b> Come back to an old check and the answer says how old it is. The page switches to the new numbers on 1 February in your own time zone; YouTube's pages do not say which time zone counts.</li>
+    <li><b>Not checked at all:</b> the monetization policies, Community Guidelines strikes, the country, 2-Step Verification, advanced features access and the AdSense account, all of which YouTube also requires.</li>
+  </ul>
+</details>
+
+<footer><p>An estimate, not a decision: not affiliated with YouTube or Google, and YouTube reviews every channel.</p><p>Made by Offscreen (@offscreenhq)</p></footer>
+</div>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
