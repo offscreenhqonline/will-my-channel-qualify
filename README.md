@@ -1,6 +1,6 @@
 # Will my channel qualify?
 
-**Open it:** (the live address goes here once it is hosted)
+**Open it:** https://offscreenhqonline.github.io/will-my-channel-qualify/
 
 A free tool for YouTube's Partner Program entry numbers, which change on 1 February 2027. Enter a channel and it shows where the channel stands on subscribers and watch hours, the pace it needs, and the date it gets there at its current pace. It also makes a picture of the result to share.
 
